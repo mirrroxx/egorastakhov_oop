@@ -18,7 +18,7 @@ endfunction()
 
 add_library(attendance_core STATIC
     src/Journal.cpp
-    src/Summary.cpp
+    src/Model.cpp
     src/SqliteRepository.cpp
     src/RepositoryFactory.cpp
 )
@@ -43,8 +43,8 @@ target_link_libraries(attendance_app PRIVATE attendance_core Qt6::Widgets)
 attendance_warnings(attendance_app)
 
 if(APPLE)
-    # Сохраняем путь для запуска из Finder и обоих файлов .command.
-    set(app_icon resources/Attendance.icns)
+    # Сохраняем путь для запуска из Finder.
+    set(app_icon src/resources/Attendance.icns)
     set_source_files_properties(${app_icon} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
     target_sources(attendance_app PRIVATE ${app_icon})
     set_target_properties(attendance_app PROPERTIES

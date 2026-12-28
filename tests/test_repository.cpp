@@ -1,8 +1,7 @@
 /// @file
 /// @brief Создание, открытие и обновление хранилища SQLite.
 #include "JournalFixture.h"
-#include "attendance/DemoRepositoryFactory.h"
-#include "attendance/FileRepositoryFactory.h"
+#include "attendance/RepositoryFactory.h"
 
 #include <QSqlQuery>
 #include <QTemporaryDir>

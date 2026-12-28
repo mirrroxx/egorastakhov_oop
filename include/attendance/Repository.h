@@ -2,10 +2,7 @@
 /// @brief Контракт хранения журнала.
 #pragma once
 
-#include "attendance/Group.h"
-#include "attendance/Lesson.h"
-#include "attendance/Mark.h"
-#include "attendance/Summary.h"
+#include "attendance/Model.h"
 #include <vector>
 
 namespace attendance {

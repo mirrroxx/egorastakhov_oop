@@ -1,4 +1,4 @@
-#include "attendance/Summary.h"
+#include "attendance/Model.h"
 
 namespace attendance {
 

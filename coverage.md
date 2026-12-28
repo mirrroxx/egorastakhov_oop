@@ -5,7 +5,7 @@
 | Файл | Строки | Функции | Ветви |
 | --- | ---: | ---: | ---: |
 | `src/Journal.cpp` | 53/53 · 100 % | 14/14 · 100 % | 28/28 · 100 % |
-| `src/Summary.cpp` | 7/7 · 100 % | 1/1 · 100 % | 2/2 · 100 % |
+| `src/Model.cpp` | 7/7 · 100 % | 1/1 · 100 % | 2/2 · 100 % |
 | `src/RepositoryFactory.cpp` | 22/22 · 100 % | 4/4 · 100 % | нет ветвей |
 | `src/SqliteRepository.cpp` | 199/205 · 97,07 % | 19/19 · 100 % | 34/40 · 85,00 % |
 | **Итого** | **281/287 · 97,91 %** | **38/38 · 100 %** | **64/70 · 91,43 %** |
@@ -23,7 +23,7 @@ LLVM_PROFILE_FILE=build-coverage/tests.profraw ./build-coverage/tests/attendance
 xcrun llvm-profdata merge -sparse build-coverage/tests.profraw -o build-coverage/tests.profdata
 xcrun llvm-cov report build-coverage/tests/attendance_tests \
   -instr-profile=build-coverage/tests.profdata \
-  src/Journal.cpp src/Summary.cpp src/RepositoryFactory.cpp src/SqliteRepository.cpp
+  src/Journal.cpp src/Model.cpp src/RepositoryFactory.cpp src/SqliteRepository.cpp
 ```
 
 Для просмотра строк с числом выполнений замените `report` на `show`. На Linux с Clang используйте `llvm-profdata` и `llvm-cov` той же версии, что и компилятор, без префикса `xcrun`. Для GCC предусмотрены флаги `--coverage` и отдельное измерение через gcov:

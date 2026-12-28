@@ -48,7 +48,7 @@ cmake --build build --config Debug
 
 Для постоянного журнала уберите `--demo`. Создайте группу, добавьте студента, создайте занятие и сохраните отметку. Данные записываются в `attendance.sqlite` в каталоге данных приложения. Для другого файла используйте `--database путь/к/файлу.sqlite`. Два режима нельзя включить одновременно.
 
-На macOS файл `Запустить журнал.command` открывает рабочий журнал. Файл `Пример отчёта 25944.command` использует локальную базу примера, если она есть, а после чистого клонирования запускает `--demo`. Базы данных не входят в репозиторий.
+Локальные базы SQLite не входят в репозиторий.
 
 ## Тесты
 
@@ -79,17 +79,15 @@ ctest --test-dir build -C Debug -R ReportTest --output-on-failure
 
 ## Структура проекта
 
-- `include/attendance/` — типы данных, журнал, интерфейсы хранилища и фабрик, окно Qt. В `exceptions/` находятся исключения журнала.
-- `src/` — библиотека `attendance_core` из четырёх файлов, окно `MainWindow.cpp` и точка входа `main.cpp`.
-- `tests/` — собственный `CMakeLists.txt`, запуск GoogleTest с Qt, общие данные тестов и шесть наборов проверок.
-- `resources/` — значок приложения macOS.
-- `docs/` — [руководство, модель и алгоритмы](docs/manual.md), [UML-диаграмма](docs/uml.svg) и [её исходник](docs/uml.dot).
-- `CMakeLists.txt`, `Doxyfile`, `.gitignore` — сборка, генерация документации и правила исключения локальных файлов.
+- `include/attendance/` — модель журнала в `Model.h`, операции в `Journal.h`, интерфейсы хранилища и фабрик, окно Qt и исключения.
+- `src/` — реализация модели, журнала, SQLite и фабрик, графический интерфейс и точка входа. В `src/resources/` лежат значок приложения, [руководство](src/resources/manual.md) и [UML-диаграмма](src/resources/uml.svg).
+- `tests/` — шесть наборов проверок, общие данные и запуск GoogleTest с Qt.
+- `CMakeLists.txt`, `Doxyfile`, `.gitignore` — сборка, документация и правила исключения локальных файлов.
 
 ## Документация
 
 Установите Doxygen и повторите настройку CMake. Команда `cmake --build build --target doc` создаст `docs/html/index.html`. Можно также выполнить `doxygen Doxyfile` из корня. Диаграмма уже включена в проект. Чтобы обновить её после правок, используйте Graphviz:
 
 ```bash
-dot -Tsvg docs/uml.dot -o docs/uml.svg
+dot -Tsvg src/resources/uml.dot -o src/resources/uml.svg
 ```

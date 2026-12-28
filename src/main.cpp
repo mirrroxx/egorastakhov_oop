@@ -1,6 +1,5 @@
 #include "attendance/MainWindow.h"
-#include "attendance/DemoRepositoryFactory.h"
-#include "attendance/FileRepositoryFactory.h"
+#include "attendance/RepositoryFactory.h"
 
 #include <QApplication>
 #include <QCommandLineParser>

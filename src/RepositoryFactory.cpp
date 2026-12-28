@@ -1,5 +1,4 @@
-#include "attendance/DemoRepositoryFactory.h"
-#include "attendance/FileRepositoryFactory.h"
+#include "attendance/RepositoryFactory.h"
 #include "attendance/Journal.h"
 #include "attendance/SqliteRepository.h"
 

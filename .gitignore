@@ -28,3 +28,6 @@ coverage_report/
 *.db-*
 .DS_Store
 Thumbs.db
+
+# Локальные ярлыки запуска macOS
+/*.command
