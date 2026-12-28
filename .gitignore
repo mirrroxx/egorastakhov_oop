@@ -1,3 +1,30 @@
+# CMake и промежуточные файлы
 /build*/
+/out/
+/cmake-build-*/
+CMakeUserPresets.json
+
+# Сгенерированная документация
 /docs/html/
+/docs/latex/
+
+# Файлы среды разработки
+.vs/
+.vscode/
+.idea/
+*.user
+
+# Покрытие тестами
+*.gcno
+*.gcda
+*.gcov
+*.profraw
+*.profdata
+coverage_report/
+
+# Данные журнала, временные файлы и системные метаданные
 *.sqlite*
+*.db
+*.db-*
+.DS_Store
+Thumbs.db

@@ -3,7 +3,7 @@
 /// @file
 /// @brief Реализация хранилища на SQLite.
 
-#include "Journal.h"
+#include "attendance/Repository.h"
 #include <QSqlDatabase>
 
 namespace attendance {
@@ -11,9 +11,9 @@ namespace attendance {
 /// Хранилище SQLite. Владеет отдельным подключением Qt SQL.
 class SqliteRepository final : public Repository {
 public:
-    /// rief Открывает базу и при необходимости создаёт таблицы.
-    /// param path Путь к файлу SQLite или c :memory: для временной базы.
-    /// 	hrows std::runtime_error При ошибке подключения или создания таблиц.
+    /// @brief Открывает базу и при необходимости создаёт таблицы.
+    /// @param path Путь к файлу SQLite или @c :memory: для временной базы.
+    /// @throws std::runtime_error При ошибке подключения или создания таблиц.
     explicit SqliteRepository(const QString& path);
     ~SqliteRepository() override; ///< Закрывает и удаляет подключение Qt SQL.
 

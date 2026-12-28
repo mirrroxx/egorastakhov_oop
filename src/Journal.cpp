@@ -1,4 +1,4 @@
-#include "Journal.h"
+#include "attendance/Journal.h"
 
 #include <algorithm>
 #include <stdexcept>

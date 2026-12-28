@@ -46,7 +46,16 @@ digraph attendance {
     Summary [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#f4f7fb" COLOR="#507096" ROWS="*">
         <TR><TD><B>Summary</B></TD></TR>
         <TR><TD ALIGN="LEFT" BALIGN="LEFT">+ student: Student<BR ALIGN="LEFT"/>+ present: int<BR ALIGN="LEFT"/>+ absent: int<BR ALIGN="LEFT"/>+ excused: int<BR ALIGN="LEFT"/>+ unmarked: int</TD></TR>
+        <TR><TD ALIGN="LEFT">+ attendancePercent()</TD></TR>
     </TABLE>>]
+
+    RepositoryFactory [shape=record, label="{«interface»\nRepositoryFactory|+ create(): unique_ptr\<Repository\>}", color="#507096"]
+    FileRepositoryFactory [shape=record, label="{FileRepositoryFactory|− path_: QString|+ create()}", color="#507096"]
+    DemoRepositoryFactory [shape=record, label="{DemoRepositoryFactory|− today_: QDate|+ create()}", color="#507096"]
+    { rank=same; FileRepositoryFactory; DemoRepositoryFactory; }
+    FileRepositoryFactory -> RepositoryFactory [arrowhead=empty]
+    DemoRepositoryFactory -> RepositoryFactory [arrowhead=empty]
+    RepositoryFactory -> Repository [style=dashed, arrowhead=vee, label=" создаёт"]
 
     MainWindow -> Journal [arrowhead=vee]
     Journal -> Repository [arrowhead=vee]

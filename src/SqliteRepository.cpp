@@ -1,4 +1,8 @@
-#include "SqliteRepository.h"
+#include "attendance/SqliteRepository.h"
+
+#include "attendance/exceptions/DuplicateRecordException.h"
+#include "attendance/exceptions/EmptyGroupException.h"
+#include "attendance/exceptions/StudentNotFoundException.h"
 
 #include <QSqlError>
 #include <QSqlQuery>
@@ -6,7 +10,6 @@
 #include <QVariant>
 
 #include <initializer_list>
-#include <stdexcept>
 
 namespace attendance {
 namespace {
@@ -14,13 +17,13 @@ namespace {
 void execute(QSqlQuery& query, const QString& sql,
              std::initializer_list<QVariant> arguments = {}) {
     if (!query.prepare(sql)) {
-        throw std::runtime_error(query.lastError().text().toStdString());
+        throw JournalException(query.lastError().text().toStdString());
     }
     for (const auto& value : arguments) {
         query.addBindValue(value);
     }
     if (!query.exec()) {
-        throw std::runtime_error(query.lastError().text().toStdString());
+        throw JournalException(query.lastError().text().toStdString());
     }
 }
 
@@ -29,7 +32,7 @@ class Transaction {
 public:
     explicit Transaction(QSqlDatabase& database) : database_(database) {
         if (!database_.transaction()) {
-            throw std::runtime_error(database_.lastError().text().toStdString());
+            throw JournalException(database_.lastError().text().toStdString());
         }
     }
 
@@ -41,7 +44,7 @@ public:
 
     void commit() {
         if (!database_.commit()) {
-            throw std::runtime_error(database_.lastError().text().toStdString());
+            throw JournalException(database_.lastError().text().toStdString());
         }
         committed_ = true;
     }
@@ -56,9 +59,12 @@ Id insert(QSqlDatabase database, const QString& sql,
     QSqlQuery query(database);
     try {
         execute(query, sql, arguments);
-    } catch (const std::runtime_error&) {
-        if (query.lastError().nativeErrorCode() == QStringLiteral("2067")) {
-            throw std::runtime_error(duplicateMessage);
+    } catch (const JournalException&) {
+        // В зависимости от версии драйвера SQLite сообщает расширенный или общий код.
+        const auto error = query.lastError();
+        if (error.nativeErrorCode() == "2067" ||
+            (error.nativeErrorCode() == "19" && error.databaseText().contains("UNIQUE constraint failed"))) {
+            throw DuplicateRecordException(duplicateMessage);
         }
         throw;
     }
@@ -76,7 +82,7 @@ SqliteRepository::SqliteRepository(const QString& path)
     try {
         database_.setDatabaseName(path);
         if (!database_.open()) {
-            throw std::runtime_error(database_.lastError().text().toStdString());
+            throw JournalException(database_.lastError().text().toStdString());
         }
 
         QSqlQuery query(database_);
@@ -152,7 +158,7 @@ void SqliteRepository::removeStudent(Id group, Id student) {
     execute(query, "UPDATE students SET active = 0 WHERE id = ? AND group_id = ? AND active = 1",
             {student, group});
     if (query.numRowsAffected() == 0) {
-        throw std::runtime_error("Студента нет в списке этой группы.");
+        throw StudentNotFoundException("Студента нет в списке этой группы.");
     }
 }
 
@@ -168,7 +174,7 @@ Id SqliteRepository::addLesson(Id group, const QString& subject, QDate date, QTi
         INSERT INTO marks(lesson_id, student_id)
         SELECT ?, id FROM students WHERE group_id = ? AND active = 1)", {lesson, group});
     if (query.numRowsAffected() == 0) {
-        throw std::runtime_error("Перед созданием занятия добавьте в группу хотя бы одного студента.");
+        throw EmptyGroupException("Перед созданием занятия добавьте в группу хотя бы одного студента.");
     }
     transaction.commit();
     return lesson;
@@ -179,7 +185,7 @@ void SqliteRepository::setStatus(Id lesson, Id student, Status status) {
     execute(query, "UPDATE marks SET status = ? WHERE lesson_id = ? AND student_id = ?",
             {static_cast<int>(status), lesson, student});
     if (query.numRowsAffected() == 0) {
-        throw std::runtime_error("Студента нет в журнале этого занятия.");
+        throw StudentNotFoundException("Студента нет в журнале этого занятия.");
     }
 }
 

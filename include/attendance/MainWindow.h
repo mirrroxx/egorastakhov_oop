@@ -3,7 +3,7 @@
 /// @file
 /// @brief Главное окно приложения Qt Widgets.
 
-#include "Journal.h"
+#include "attendance/Journal.h"
 #include <QWidget>
 
 #include <functional>
@@ -18,7 +18,7 @@ namespace attendance {
 /// Главное окно с учебной группой, расписанием и отчётом.
 class MainWindow final : public QWidget {
 public:
-    /// param journal Журнал, который существует дольше окна.
+    /// @param journal Журнал, который существует дольше окна.
     explicit MainWindow(Journal& journal);
 
 private:

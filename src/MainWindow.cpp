@@ -1,4 +1,4 @@
-#include "MainWindow.h"
+#include "attendance/MainWindow.h"
 
 #include <QComboBox>
 #include <QDateEdit>
@@ -24,7 +24,7 @@ const QStringList statusNames = {
 };
 
 QTableWidget* table(QWidget* parent, const QStringList& headers) {
-    auto* widget = new QTableWidget(0, headers.size(), parent);
+    auto* widget = new QTableWidget(0, static_cast<int>(headers.size()), parent);
     widget->setHorizontalHeaderLabels(headers);
     widget->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
     widget->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
@@ -304,9 +304,9 @@ void MainWindow::refreshMarks() {
 void MainWindow::refreshReport() {
     report_->setRowCount(0);
     for (const auto& line : journal_.report(currentId(groups_), from_->date(), to_->date())) {
-        const int marked = line.present + line.absent + line.excused;
-        const QString percent = marked == 0 ? "—"
-            : QString::number(100.0 * line.present / marked, 'f', 1) + " %";
+        const auto rate = line.attendancePercent();
+        const QString percent = !rate ? "—"
+            : QString::number(*rate, 'f', 1) + " %";
         addRow(report_, {line.student.name, line.student.number, QString::number(line.present),
                          QString::number(line.absent),
                          QString::number(line.excused), QString::number(line.unmarked), percent});
