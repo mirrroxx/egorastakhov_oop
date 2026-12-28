@@ -1,0 +1,98 @@
+@startuml
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam monochrome true
+skinparam defaultFontName Helvetica
+skinparam nodesep 30
+skinparam ranksep 38
+
+abstract class RepositoryFactory {
+  +create() : unique_ptr<Repository>
+}
+class FileRepositoryFactory {
+  -path_ : QString
+  +create()
+}
+class DemoRepositoryFactory {
+  -today_ : QDate
+  +create()
+}
+class MainWindow {
+  -journal_ : Journal&
+  +MainWindow(journal)
+}
+class Journal {
+  -repository_ : Repository&
+  +addGroup()
+  +addStudent()
+  +removeStudent()
+  +addLesson()
+  +setStatus()
+  +report()
+}
+abstract class Repository {
+  +addGroup()
+  +addStudent()
+  +removeStudent()
+  +addLesson()
+  +setStatus()
+  +groups()
+  +students()
+  +lessons()
+  +marks()
+  +report()
+}
+class SqliteRepository {
+  -database_ : QSqlDatabase
+  +SqliteRepository(path)
+  +~SqliteRepository()
+}
+class Group {
+  +id : Id
+  +name : QString
+}
+class Student {
+  +id : Id
+  +name : QString
+  +number : QString
+}
+class Lesson {
+  +id : Id
+  +subject : QString
+  +date : QDate
+  +time : QTime
+}
+class Mark {
+  +student : Student
+  +status : Status
+}
+enum Status {
+  Unmarked
+  Present
+  Absent
+  Excused
+}
+class Summary {
+  +student : Student
+  +present : int
+  +absent : int
+  +excused : int
+  +unmarked : int
+  +attendancePercent() : optional<double>
+}
+FileRepositoryFactory -down-|> RepositoryFactory
+DemoRepositoryFactory -down-|> RepositoryFactory
+RepositoryFactory ..> Repository : создаёт
+MainWindow -right-> Journal
+Journal -right-> Repository
+Repository <|-right- SqliteRepository
+Repository ..> Group
+Repository ..> Summary
+Group "1" -- "0..*" Lesson
+Group "1" -- "0..*" Student
+Lesson "1" -- "1..*" Mark
+Student "1" -- "0..*" Mark
+Summary --> Student
+Mark .right.> Status
+@enduml

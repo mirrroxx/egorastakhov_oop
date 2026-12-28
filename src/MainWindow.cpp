@@ -88,15 +88,15 @@ MainWindow::MainWindow(Journal& journal) : journal_(journal) {
         const QString name = QInputDialog::getText(this, "Новая группа", "Название",
                                                    QLineEdit::Normal, {}, &accepted);
         if (accepted) {
-            safely([&] { refreshGroups(journal_.addGroup(name)); });
+            safely([this, name] { refreshGroups(journal_.addGroup(name)); });
         }
     });
     connect(groups_, &QComboBox::currentIndexChanged, this, [this] {
-        safely([&] { refreshGroup(); });
+        safely([this] { refreshGroup(); });
     });
     connect(tabs_, &QTabWidget::currentChanged, this, [this, reports](int index) {
         if (tabs_->widget(index) == reports) {
-            safely([&] { refreshReport(); });
+            safely([this] { refreshReport(); });
         }
     });
     refreshGroups();
@@ -141,14 +141,14 @@ QWidget* MainWindow::studentsPage() {
                 .arg(name->text()),
             QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
         if (answer == QMessageBox::Yes) {
-            safely([&] {
+            safely([this, group, student] {
                 journal_.removeStudent(group, student);
                 refreshGroup(currentId(lessons_));
             });
         }
     });
-    connect(add, &QPushButton::clicked, this, [=] {
-        safely([&] {
+    connect(add, &QPushButton::clicked, this, [this, name, number] {
+        safely([this, name, number] {
             journal_.addStudent(currentId(groups_), name->text(), number->text());
             name->clear();
             number->clear();
@@ -193,8 +193,8 @@ QWidget* MainWindow::lessonsPage() {
     markBar->addWidget(save);
     layout->addLayout(markBar);
 
-    connect(add, &QPushButton::clicked, this, [=] {
-        safely([&] {
+    connect(add, &QPushButton::clicked, this, [this, subject, date, time] {
+        safely([this, subject, date, time] {
             const Id lesson = journal_.addLesson(currentId(groups_), subject->text(),
                                                  date->date(), time->time());
             subject->clear();
@@ -202,9 +202,9 @@ QWidget* MainWindow::lessonsPage() {
         });
     });
     connect(lessons_, &QComboBox::currentIndexChanged, this, [this] {
-        safely([&] { refreshMarks(); });
+        safely([this] { refreshMarks(); });
     });
-    connect(marks_, &QTableWidget::itemSelectionChanged, this, [=] {
+    connect(marks_, &QTableWidget::itemSelectionChanged, this, [this, save] {
         const int row = marks_->currentRow();
         const bool selected = !marks_->selectedItems().isEmpty();
         save->setEnabled(selected);
@@ -213,7 +213,7 @@ QWidget* MainWindow::lessonsPage() {
         }
     });
     connect(save, &QPushButton::clicked, this, [this] {
-        safely([&] {
+        safely([this] {
             const int row = marks_->currentRow();
             const Id student = marks_->item(row, 0)->data(Qt::UserRole).toLongLong();
             const int status = status_->currentIndex();
@@ -246,7 +246,7 @@ QWidget* MainWindow::reportPage() {
     layout->addWidget(report_);
     layout->addWidget(new QLabel("Посещаемость — доля присутствий среди занятий с отметкой.", page));
     connect(update, &QPushButton::clicked, this, [this] {
-        safely([&] { refreshReport(); });
+        safely([this] { refreshReport(); });
     });
     return page;
 }

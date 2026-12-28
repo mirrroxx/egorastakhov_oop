@@ -3,6 +3,7 @@
 #include "JournalFixture.h"
 #include "attendance/RepositoryFactory.h"
 
+#include <QScopeGuard>
 #include <QSqlQuery>
 #include <QTemporaryDir>
 
@@ -41,6 +42,10 @@ TEST(RepositoryTest, MigratesStudentsWithoutActiveColumn) {
     ASSERT_TRUE(directory.isValid());
     const auto path = directory.filePath("legacy.sqlite");
     {
+        // Объявляем до db и query, чтобы удалить подключение после их разрушения.
+        const auto cleanup = qScopeGuard([] {
+            QSqlDatabase::removeDatabase("legacy");
+        });
         auto db = QSqlDatabase::addDatabase("QSQLITE", "legacy");
         db.setDatabaseName(path);
         ASSERT_TRUE(db.open());
@@ -56,7 +61,7 @@ TEST(RepositoryTest, MigratesStudentsWithoutActiveColumn) {
         ASSERT_TRUE(query.exec("INSERT INTO groups VALUES (1, 'ИВТ-101')"));
         ASSERT_TRUE(query.exec("INSERT INTO students VALUES (1, 1, 'Анна', '01')"));
     }
-    QSqlDatabase::removeDatabase("legacy");
+    ASSERT_FALSE(QSqlDatabase::contains("legacy"));
     SqliteRepository storage(path);
     Journal journal(storage);
     const auto students = journal.students(1);

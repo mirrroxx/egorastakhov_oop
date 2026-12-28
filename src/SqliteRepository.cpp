@@ -10,6 +10,7 @@
 #include <QVariant>
 
 #include <initializer_list>
+#include <type_traits>
 
 namespace attendance {
 namespace {
@@ -36,6 +37,9 @@ public:
         }
     }
 
+    Transaction(const Transaction&) = delete;
+    Transaction& operator=(const Transaction&) = delete;
+
     ~Transaction() {
         if (!committed_) {
             database_.rollback();
@@ -54,7 +58,10 @@ private:
     bool committed_ = false;
 };
 
-Id insert(QSqlDatabase database, const QString& sql,
+static_assert(!std::is_copy_constructible_v<Transaction>);
+static_assert(!std::is_move_constructible_v<Transaction>);
+
+Id insert(const QSqlDatabase& database, const QString& sql,
           std::initializer_list<QVariant> arguments, const char* duplicateMessage) {
     QSqlQuery query(database);
     try {

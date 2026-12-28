@@ -86,8 +86,8 @@ ctest --test-dir build -C Debug -R ReportTest --output-on-failure
 
 ## Документация
 
-Установите Doxygen и повторите настройку CMake. Команда `cmake --build build --target doc` создаст `docs/html/index.html`. Можно также выполнить `doxygen Doxyfile` из корня. Диаграмма уже включена в проект. Чтобы обновить её после правок, используйте Graphviz:
+Установите Doxygen и повторите настройку CMake. Команда `cmake --build build --target doc` создаст `docs/html/index.html`. Можно также выполнить `doxygen Doxyfile` из корня. Диаграмма уже включена в проект. Чтобы обновить её после правок, используйте PlantUML и [исходник схемы](src/resources/uml.puml).
 
 ```bash
-dot -Tsvg src/resources/uml.dot -o src/resources/uml.svg
+plantuml -charset UTF-8 -tsvg src/resources/uml.puml
 ```

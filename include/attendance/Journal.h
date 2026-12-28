@@ -13,37 +13,72 @@ public:
     /// @param repository Хранилище, которое существует дольше журнала.
     explicit Journal(Repository& repository);
 
-    /// @brief Добавляет группу с уникальным названием.
+    /// @brief Создаёт группу с уникальным названием.
+    /// @param name Название группы.
+    /// @return Идентификатор созданной группы.
     /// @throws std::invalid_argument Если название пустое.
     /// @throws DuplicateRecordException Если название занято.
     Id addGroup(const QString& name);
 
-    /// @brief Зачисляет студента в группу по уникальному номеру зачётной книжки.
+    /// @brief Зачисляет студента в группу.
+    /// @param group Идентификатор группы.
+    /// @param name ФИО студента.
+    /// @param number Номер зачётной книжки, уникальный во всём журнале.
+    /// @return Идентификатор добавленного студента.
     /// @throws std::invalid_argument Если ФИО или номер пусты.
     /// @throws DuplicateRecordException Если номер уже использован.
     Id addStudent(Id group, const QString& name, const QString& number);
 
-    /// @brief Удаляет студента из списка группы и будущих занятий, сохраняя историю.
-    /// @throws StudentNotFoundException Если в этой группе нет активного студента с таким идентификатором.
+    /// @brief Исключает студента из текущего состава, сохраняя историю.
+    /// @param group Идентификатор группы.
+    /// @param student Идентификатор исключаемого студента.
+    /// @throws StudentNotFoundException Если студента нет в активном составе группы.
     void removeStudent(Id group, Id student);
 
-    /// @brief Добавляет занятие и фиксирует текущий список группы.
+    /// @brief Создаёт занятие и фиксирует текущий состав группы.
+    /// @param group Идентификатор группы.
+    /// @param subject Название дисциплины.
+    /// @param date Календарная дата занятия.
+    /// @param time Время начала с точностью до минуты.
+    /// @return Идентификатор занятия.
     /// @throws std::invalid_argument Если название, дата или время некорректны.
-    /// @throws EmptyGroupException Если у группы нет активных студентов.
-    /// @throws DuplicateRecordException Если время начала занято.
+    /// @throws EmptyGroupException Если в группе нет активных студентов.
+    /// @throws DuplicateRecordException Если время начала в этот день уже занято группой.
     Id addLesson(Id group, const QString& subject, QDate date, QTime time);
 
-    /// @brief Ставит, исправляет или сбрасывает отметку.
+    /// @brief Изменяет отметку в существующем списке занятия.
+    /// @param lesson Идентификатор занятия.
+    /// @param student Идентификатор студента.
+    /// @param status Новая отметка или Status::Unmarked для сброса.
+    /// @throws std::invalid_argument Если статус недопустим.
     /// @throws StudentNotFoundException Если студента нет в списке занятия.
-    /// @throws std::invalid_argument Если статус не предусмотрен в журнале.
     void setStatus(Id lesson, Id student, Status status);
-    std::vector<Group> groups() const; ///< Список зарегистрированных групп.
-    std::vector<Student> students(Id group) const; ///< Студенты выбранной группы.
-    std::vector<Lesson> lessons(Id group) const; ///< Расписание выбранной группы.
-    std::vector<Mark> marks(Id lesson) const; ///< Журнал выбранного занятия.
 
-    /// @brief Считает отметки каждого студента за период, включая обе даты.
-    /// @throws std::invalid_argument Если границы периода некорректны.
+    /// @brief Получает все зарегистрированные группы.
+    /// @return Список групп в порядке названий.
+    std::vector<Group> groups() const;
+
+    /// @brief Получает текущий состав группы.
+    /// @param group Идентификатор группы.
+    /// @return Список активных студентов в порядке ФИО и номера зачётной книжки.
+    std::vector<Student> students(Id group) const;
+
+    /// @brief Получает расписание группы.
+    /// @param group Идентификатор группы.
+    /// @return Занятия от поздних к ранним.
+    std::vector<Lesson> lessons(Id group) const;
+
+    /// @brief Читает журнал занятия.
+    /// @param lesson Идентификатор занятия.
+    /// @return Студенты из сохранённого списка занятия и их отметки.
+    std::vector<Mark> marks(Id lesson) const;
+
+    /// @brief Считает отметки за период, включая обе даты.
+    /// @param group Идентификатор группы.
+    /// @param from Первый день периода.
+    /// @param to Последний день периода.
+    /// @return Сводка по активным студентам и выбывшим с записями за период.
+    /// @throws std::invalid_argument Если даты некорректны или начало периода позже окончания.
     std::vector<Summary> report(Id group, QDate from, QDate to) const;
 
 private:
